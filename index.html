@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2457d6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>حضور</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --fg: #0f1a2e;
+  --muted: #5b6780;
+  --line: #dbe1ec;
+  --accent: #2457d6;
+  --accent-fg: #ffffff;
+  --accent-soft: #e3ebfc;
+  --ok: #15803d;
+  --ok-soft: #dcf3e4;
+  --bad: #c0392b;
+  --bad-soft: #fbe4e0;
+  --warn: #a8620a;
+  --warn-soft: #f9ecd3;
+  --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --surface: #131d31; --fg: #e8edf7; --muted: #94a3bd; --line: #24324d;
+    --accent: #6c93f5; --accent-fg: #08122a; --accent-soft: #182848;
+    --ok: #4cc27a; --ok-soft: #12301f; --bad: #ef7a69; --bad-soft: #3b1f1b; --warn: #e5a94f; --warn-soft: #3a2c12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --surface: #131d31; --fg: #e8edf7; --muted: #94a3bd; --line: #24324d;
+  --accent: #6c93f5; --accent-fg: #08122a; --accent-soft: #182848;
+  --ok: #4cc27a; --ok-soft: #12301f; --bad: #ef7a69; --bad-soft: #3b1f1b; --warn: #e5a94f; --warn-soft: #3a2c12;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; cursor: pointer; }
+input, select { font: inherit; color: var(--fg); }
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 20px 40px; }
+.wrap.wide { max-width: 920px; }
+h1, h2, h3 { margin: 0; line-height: 1.3; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+.banner { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; gap: 10px; align-items: center; }
+.row.wrapr { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+
+/* login */
+.brand { text-align: center; padding: 28px 0 22px; }
+.brand .logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 12px; display: block; }
+.brand h1 { font-size: 2rem; }
+.seg { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 10px; border-radius: 9px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+label.fld { display: flex; flex-direction: column; gap: 4px; }
+label.fld > span { font-size: 0.85rem; color: var(--muted); }
+.fld input, .fld select {
+  width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0;
+}
+.fld input[dir="ltr"] { text-align: left; }
+.chk { display: flex; gap: 10px; align-items: center; }
+.chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 11px 16px; font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .55; cursor: default; }
+.err { color: var(--bad); background: var(--bad-soft); border-radius: 10px; padding: 8px 12px; font-size: 0.9rem; }
+.err[hidden] { display: none; }
+
+/* topbar */
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.top h2 { font-size: 1.3rem; }
+.top .btn { padding: 8px 14px; font-weight: 500; }
+
+/* employee */
+.who { font-size: 1.5rem; font-weight: 700; }
+.bigbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bigbtns .btn { padding: 22px 10px; font-size: 1.15rem; border-radius: 16px; }
+.pill { display: inline-block; font-size: 0.75rem; padding: 1px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.plain { background: var(--bg); color: var(--muted); }
+.pill.out { background: var(--warn-soft); color: var(--warn); }
+.hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.hist li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.hist li:first-child { border-top: 0; }
+
+/* sheet */
+.sheet { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet[hidden], .lightbox[hidden], .toast[hidden] { display: none; }
+.sheet .in { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.status { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.status.ok { background: var(--ok-soft); border-color: var(--ok); }
+.status.bad { background: var(--bad-soft); border-color: var(--bad); }
+.status .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+.status.ok .dot { background: var(--ok); }
+.status.bad .dot { background: var(--bad); }
+.spin { width: 22px; height: 22px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp .8s linear infinite; flex: none; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.cam { position: relative; background: #000; border-radius: 18px; overflow: hidden; aspect-ratio: 1; width: 100%; }
+.cam video, .cam img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam video { transform: scaleX(-1); }
+
+/* manager */
+.tabsnav { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 16px; overflow-x: auto; }
+.tabsnav button { flex: 1; min-width: max-content; border: 0; background: transparent; color: var(--muted); padding: 9px 14px; border-radius: 10px; font-weight: 500; }
+.tabsnav button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.stat b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.stat.bad b { color: var(--bad); }
+.feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.rec { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
+.rec .ph { flex: none; width: 84px; height: 84px; border-radius: 12px; overflow: hidden; border: 0; padding: 0; background: var(--bg); }
+.rec .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rec .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rec .nm { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.rec .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rec a { color: var(--accent); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+.map { height: 340px; border-radius: 14px; border: 1px solid var(--line); background: var(--accent-soft); margin-bottom: 14px; }
+.ulist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ulist li { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; flex-wrap: wrap; }
+.ulist .info { flex: 1; min-width: 140px; }
+.empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88); display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 16px; }
+.lightbox img { max-width: 100%; max-height: 75vh; border-radius: 12px; }
+.lightbox p { color: #fff; margin: 0; }
+.lightbox button { border: 1px solid #fff; background: transparent; color: #fff; border-radius: 10px; padding: 8px 20px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.92rem; z-index: 60; max-width: calc(100% - 32px); text-align: center; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetBody"></div></div>
+<div class="lightbox" id="lightbox" hidden><img id="lbImg" alt=""><p id="lbCap"></p><button type="button" id="lbClose">إغلاق</button></div>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = window.HUDOOR_FIREBASE || null;
+  var DEMO = !CFG || !CFG.apiKey;
+  var NUM = 'ar-IQ-u-nu-latn';
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtTime(ts) { return new Date(ts).toLocaleTimeString(NUM, { hour: '2-digit', minute: '2-digit' }); }
+  function fmtDay(ts) { return new Date(ts).toLocaleDateString(NUM, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmtDist(m) { return m < 1000 ? Math.round(m) + ' م' : (m / 1000).toFixed(1) + ' كم'; }
+  function mapsUrl(lat, lng) { return 'https://www.google.com/maps?q=' + lat + ',' + lng; }
+  function haversine(a1, o1, a2, o2) {
+    var R = 6371000, r = Math.PI / 180;
+    var dA = (a2 - a1) * r, dO = (o2 - o1) * r;
+    var x = Math.sin(dA / 2) * Math.sin(dA / 2) + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin(dO / 2) * Math.sin(dO / 2);
+    return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function safePhoto(p) { return typeof p === 'string' && p.indexOf('data:image/jpeg;base64,') === 0 ? p : ''; }
+  var toastT;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200);
+  }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.onload = res;
+      s.onerror = function () { rej(new Error('load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function friendly(e) {
+    var c = (e && (e.code || e.message)) || '';
+    if (/invalid-credential|user-not-found|wrong-password|bad-login/.test(c)) return 'اسم المستخدم أو كلمة المرور غلط';
+    if (/email-already-in-use|username-taken/.test(c)) return 'اسم المستخدم هذا مستخدم من قبل';
+    if (/weak-password/.test(c)) return 'كلمة المرور لازم تكون ٦ حروف أو أرقام على الأقل';
+    if (/inactive/.test(c)) return 'هذا الحساب موقوف. راجع المدير';
+    if (/network|unavailable/.test(c)) return 'ماكو انترنت أو الاتصال ضعيف';
+    if (/permission-denied/.test(c)) return 'ما عندك صلاحية. تأكد من قواعد Firestore';
+    if (/too-many-requests/.test(c)) return 'محاولات كثيرة، انتظر شوية وجرب';
+    if (/invalid-email/.test(c)) return 'اسم المستخدم لازم حروف إنجليزية وأرقام بس';
+    return 'صار خطأ: ' + (e && e.message ? e.message : c);
+  }
+
+  /* =====================================================================
+     التخزين. وضع تجريبي (على الجهاز) أو Firebase (مشترك بين الأجهزة)
+     ===================================================================== */
+  function hashPass(u, p) {
+    try {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode('hudoor:' + u + ':' + p)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      });
+    } catch (e) { return Promise.resolve('p:' + u + ':' + p); }
+  }
+
+  function DemoBackend() {
+    var KEY = 'hudoor-demo-v1', SES = 'hudoor-demo-session';
+    var listeners = [], authCb = null, last;
+    function read() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || { users: [], company: null, checkins: [] }; }
+      catch (e) { return { users: [], company: null, checkins: [] }; }
+    }
+    function write(d) { localStorage.setItem(KEY, JSON.stringify(d)); fire(); }
+    function fire() { listeners.slice().forEach(function (l) { l(); }); }
+    function pub(u) { return u ? { uid: u.uid, username: u.username, name: u.name, role: u.role, active: u.active } : null; }
+    function emit(u) { last = u; if (authCb) authCb(u); }
+    function listen(fn) { listeners.push(fn); fn(); return function () { listeners = listeners.filter(function (x) { return x !== fn; }); }; }
+    window.addEventListener('storage', function (e) { if (e.key === KEY) fire(); });
+    function find(d, username) { username = String(username).toLowerCase(); return d.users.filter(function (u) { return u.username === username; })[0]; }
+    return {
+      mode: 'demo',
+      init: function () {
+        var uid; try { uid = sessionStorage.getItem(SES); } catch (e) {}
+        var u = uid ? read().users.filter(function (x) { return x.uid === uid && x.active !== false; })[0] : null;
+        last = pub(u) || null;
+        return Promise.resolve();
+      },
+      onAuth: function (cb) { authCb = cb; cb(last || null); },
+      needsSetup: function () { return Promise.resolve(!read().users.some(function (u) { return u.role === 'manager'; })); },
+      setupManager: function (name, username, pass) {
+        var d = read();
+        if (d.users.some(function (u) { return u.role === 'manager'; })) return Promise.reject(new Error('already'));
+        return hashPass(username.toLowerCase(), pass).then(function (h) {
+          var u = { uid: 'm' + Date.now(), username: username.toLowerCase(), name: name, role: 'manager', active: true, hash: h, createdAt: Date.now() };
+          d.users.push(u); write(d);
+          try { sessionStorage.setItem(SES, u.uid); } catch (e) {}
+          emit(pub(u)); return pub(u);
+        });
+      },
+      login: function (username, pass) {
+        var d = read(), u = find(d, username);
+        if (!u) return Promise.reject(new Error('bad-login'));
+        return hashPass(u.username, pass).then(function (h) {
+          if (h !== u.hash) throw new Error('bad-login');
+          if (u.active === false) throw new Error('inactive');
+          try { sessionStorage.setItem(SES, u.uid); } catch (e) {}
+          emit(pub(u)); return pub(u);
+        });
+      },
+      logout: function () { try { sessionStorage.removeItem(SES); } catch (e) {} emit(null); return Promise.resolve(); },
+      createEmployee: function (name, username, pass) {
+        var d = read();
+        if (find(d, username)) return Promise.reject(new Error('username-taken'));
+        if (pass.length < 6) return Promise.reject(new Error('weak-password'));
+        return hashPass(username.toLowerCase(), pass).then(function (h) {
+          d.users.push({ uid: 'e' + Date.now(), username: username.toLowerCase(), name: name, role: 'employee', active: true, hash: h, createdAt: Date.now() });
+          write(d);
+        });
+      },
+      setActive: function (uid, active) {
+        var d = read(); d.users.forEach(function (u) { if (u.uid === uid) u.active = active; }); write(d); return Promise.resolve();
+      },
+      listenUsers: function (cb) { return listen(function () { cb(read().users.map(pub)); }); },
+      listenCompany: function (cb) { return listen(function () { cb(read().company); }); },
+      saveCompany: function (c) { var d = read(); d.company = c; write(d); return Promise.resolve(); },
+      addCheckin: function (c) { var d = read(); c.id = 'c' + Date.now(); d.checkins.unshift(c); d.checkins = d.checkins.slice(0, 60); write(d); return Promise.resolve(); },
+      listenCheckins: function (opts, cb) {
+        return listen(function () {
+          var list = read().checkins.filter(function (c) { return !opts.uid || c.uid === opts.uid; });
+          list.sort(function (a, b) { return b.ts - a.ts; });
+          cb(list);
+        });
+      }
+    };
+  }
+
+  function FirebaseBackend(cfg) {
+    var BASE = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var auth, db, authCb = null, last, settingUp = false;
+    function emailOf(u) { return String(u).toLowerCase() + '@hudoor.app'; }
+    function emit(u) { last = u; if (authCb) authCb(u); }
+    function fetchProfile(uid) {
+      return db.collection('users').doc(uid).get().then(function (d) { return d.exists ? Object.assign({ uid: uid }, d.data()) : null; });
+    }
+    return {
+      mode: 'firebase',
+      init: function () {
+        return loadScript(BASE + 'firebase-app-compat.js')
+          .then(function () { return loadScript(BASE + 'firebase-auth-compat.js'); })
+          .then(function () { return loadScript(BASE + 'firebase-firestore-compat.js'); })
+          .then(function () {
+            firebase.initializeApp(cfg);
+            auth = firebase.auth(); db = firebase.firestore();
+            return new Promise(function (resolve) {
+              var first = true;
+              auth.onAuthStateChanged(function (fu) {
+                if (settingUp) return;
+                var done = function (u) { emit(u); if (first) { first = false; resolve(); } };
+                if (!fu) { done(null); return; }
+                fetchProfile(fu.uid).then(function (p) {
+                  if (!p || p.active === false) { auth.signOut(); return; }
+                  done(p);
+                }).catch(function () { done(null); });
+              });
+            });
+          });
+      },
+      onAuth: function (cb) { authCb = cb; if (last !== undefined) cb(last); },
+      needsSetup: function () { return db.collection('meta').doc('setup').get().then(function (d) { return !d.exists; }); },
+      setupManager: function (name, username, pass) {
+        settingUp = true;
+        return auth.createUserWithEmailAndPassword(emailOf(username), pass).then(function (cred) {
+          var batch = db.batch();
+          batch.set(db.collection('users').doc(cred.user.uid), { username: username.toLowerCase(), name: name, role: 'manager', active: true, createdAt: Date.now() });
+          batch.set(db.collection('meta').doc('setup'), { createdAt: Date.now() });
+          return batch.commit().then(function () { return { uid: cred.user.uid, username: username.toLowerCase(), name: name, role: 'manager', active: true }; });
+        }).then(function (p) { settingUp = false; emit(p); return p; },
+          function (e) { settingUp = false; throw e; });
+      },
+      login: function (username, pass) {
+        return auth.signInWithEmailAndPassword(emailOf(username), pass).then(function (cred) {
+          return fetchProfile(cred.user.uid).then(function (p) {
+            if (!p) { auth.signOut(); throw new Error('bad-login'); }
+            if (p.active === false) { auth.signOut(); throw new Error('inactive'); }
+            return p;
+          });
+        });
+      },
+      logout: function () { return auth.signOut(); },
+      createEmployee: function (name, username, pass) {
+        var sec = firebase.initializeApp(cfg, 'sec' + Date.now());
+        return sec.auth().createUserWithEmailAndPassword(emailOf(username), pass).then(function (cred) {
+          return db.collection('users').doc(cred.user.uid).set({ username: username.toLowerCase(), name: name, role: 'employee', active: true, createdAt: Date.now() });
+        }).then(function () {
+          return sec.auth().signOut().then(function () { return sec.delete(); });
+        }, function (e) {
+          return sec.auth().signOut().catch(function () {}).then(function () { return sec.delete().catch(function () {}); }).then(function () { throw e; });
+        });
+      },
+      setActive: function (uid, active) { return db.collection('users').doc(uid).update({ active: active }); },
+      listenUsers: function (cb) {
+        return db.collection('users').onSnapshot(function (s) {
+          cb(s.docs.map(function (d) { return Object.assign({ uid: d.id }, d.data()); }));
+        }, function (e) { toast(friendly(e)); });
+      },
+      listenCompany: function (cb) {
+        return db.collection('settings').doc('company').onSnapshot(function (d) { cb(d.exists ? d.data() : null); }, function (e) { toast(friendly(e)); });
+      },
+      saveCompany: function (c) { return db.collection('settings').doc('company').set(c); },
+      addCheckin: function (c) { return db.collection('checkins').add(c); },
+      listenCheckins: function (opts, cb) {
+        var q = db.collection('checkins');
+        q = opts.uid ? q.where('uid', '==', opts.uid) : q.orderBy('ts', 'desc').limit(200);
+        return q.onSnapshot(function (s) {
+          var list = s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+          list.sort(function (a, b) { return b.ts - a.ts; });
+          cb(list);
+        }, function (e) { toast(friendly(e)); });
+      }
+    };
+  }
+
+  /* =====================================================================
+     التطبيق
+     ===================================================================== */
+  var B = DEMO ? DemoBackend() : FirebaseBackend(CFG);
+  var me = null, company = null, users = [], checkins = [], unsubs = [];
+  var tab = 'feed', feedUser = 'all', feedDay = 'today';
+  var loginRole = 'employee', setupMode = false, loggingIn = false;
+  var app = $('app');
+
+  function clearListeners() { unsubs.forEach(function (u) { try { u(); } catch (e) {} }); unsubs = []; }
+
+  function route() {
+    clearListeners();
+    company = null; users = []; checkins = [];
+    closeSheet();
+    if (!me) { renderLogin(); return; }
+    if (me.role === 'manager') renderManager(); else renderEmployee();
+  }
+
+  function demoBanner() {
+    return DEMO ? '<div class="banner">وضع تجريبي: البيانات محفوظة على هذا الجهاز فقط، والمدير ما يشوف شي من جوالات الموظفين. لتشغيل حقيقي فعّل Firebase حسب الدليل.</div>' : '';
+  }
+
+  /* ---------- تسجيل الدخول ---------- */
+  function renderLogin() {
+    tab = 'feed'; feedUser = 'all'; feedDay = 'today';
+    B.needsSetup().then(function (need) { setupMode = need; drawLogin(); }, function () { setupMode = false; drawLogin(); });
+  }
+  function drawLogin() {
+    var html = '<div class="wrap">' + demoBanner() +
+      '<div class="brand"><img class="logo" src="icon.svg" alt=""><h1>حضور</h1><p class="muted">تسجيل حضور الموظفين بالموقع والصورة</p></div>';
+    if (setupMode) {
+      html += '<form class="card stack" id="setupForm" autocomplete="off"><h3>أول مرة؟ سوّ حساب المدير</h3>' +
+        '<p class="muted small" style="margin:0">هذا الحساب يتحكم بكل شي: الموظفين وموقع الشركة والسجلات.</p>' +
+        '<label class="fld"><span>اسمك</span><input id="sName" required maxlength="40"></label>' +
+        '<label class="fld"><span>اسم المستخدم (حروف إنجليزية وأرقام)</span><input id="sUser" dir="ltr" required maxlength="30" pattern="[A-Za-z0-9_.\\-]+" autocapitalize="none"></label>' +
+        '<label class="fld"><span>كلمة المرور (٦ أو أكثر)</span><input id="sPass" type="password" dir="ltr" required minlength="6"></label>' +
+        '<div class="err" id="lerr" hidden></div>' +
+        '<button class="btn primary block" type="submit">إنشاء حساب المدير</button></form>';
+    } else {
+      html += '<div class="stack"><div class="seg" role="group" aria-label="نوع الحساب">' +
+        '<button type="button" data-role="employee" aria-pressed="' + (loginRole === 'employee') + '">موظف</button>' +
+        '<button type="button" data-role="manager" aria-pressed="' + (loginRole === 'manager') + '">مدير</button></div>' +
+        '<form class="card stack" id="loginForm" autocomplete="off">' +
+        '<label class="fld"><span>اسم المستخدم</span><input id="lUser" dir="ltr" required autocapitalize="none" autocomplete="username"></label>' +
+        '<label class="fld"><span>كلمة المرور</span><input id="lPass" type="password" dir="ltr" required autocomplete="current-password"></label>' +
+        '<div class="err" id="lerr" hidden></div>' +
+        '<button class="btn primary block" type="submit">دخول</button></form></div>';
+    }
+    app.innerHTML = html + '</div>';
+
+    function showErr(m) { var e = $('lerr'); e.textContent = m; e.hidden = !m; }
+    function busy(btn, on) { btn.disabled = on; btn.textContent = on ? 'لحظة...' : btn.getAttribute('data-label'); }
+
+    if (setupMode) {
+      var sf = $('setupForm'), sb = sf.querySelector('button[type=submit]');
+      sb.setAttribute('data-label', sb.textContent);
+      sf.addEventListener('submit', function (e) {
+        e.preventDefault(); showErr(''); busy(sb, true); loggingIn = true;
+        B.setupManager($('sName').value.trim(), $('sUser').value.trim(), $('sPass').value).then(function (p) {
+          loggingIn = false; me = p; route();
+        }, function (err) { loggingIn = false; busy(sb, false); showErr(friendly(err)); });
+      });
+      return;
+    }
+    Array.prototype.forEach.call(app.querySelectorAll('.seg button'), function (b) {
+      b.addEventListener('click', function () { loginRole = b.getAttribute('data-role'); drawLogin(); });
+    });
+    var lf = $('loginForm'), lb = lf.querySelector('button[type=submit]');
+    lb.setAttribute('data-label', lb.textContent);
+    lf.addEventListener('submit', function (e) {
+      e.preventDefault(); showErr(''); busy(lb, true); loggingIn = true;
+      B.login($('lUser').value.trim(), $('lPass').value).then(function (p) {
+        if (p.role !== loginRole) {
+          return B.logout().then(function () {
+            loggingIn = false; busy(lb, false);
+            showErr(loginRole === 'manager' ? 'هذا الحساب مو حساب مدير. اختر «موظف» فوق' : 'هذا حساب المدير. اختر «مدير» فوق');
+          });
+        }
+        loggingIn = false; me = p; route();
+      }, function (err) { loggingIn = false; busy(lb, false); showErr(friendly(err)); });
+    });
+  }
+
+  function logoutBtn() { return '<button class="btn" type="button" id="logout">خروج</button>'; }
+  function wireLogout() { $('logout').addEventListener('click', function () { B.logout().then(function () { me = null; route(); }); }); }
+
+  /* ---------- الموظف ---------- */
+  function renderEmployee() {
+    app.innerHTML = '<div class="wrap">' + demoBanner() +
+      '<div class="top"><div class="grow"><div class="muted small">أهلاً</div><div class="who">' + esc(me.name) + '</div></div>' + logoutBtn() + '</div>' +
+      '<div class="stack">' +
+      '<div class="card stack"><div id="coInfo" class="muted small"></div><div id="lastInfo" style="font-weight:600"></div>' +
+      '<div class="bigbtns"><button class="btn ok" type="button" id="bIn">تسجيل حضور</button><button class="btn primary" type="button" id="bOut">تسجيل انصراف</button></div>' +
+      '<p class="muted small" style="margin:0">لما تضغط، التطبيق يشيك موقعك ويفتح الكاميرا لصورة، وبعدها يرسلها للمدير.</p></div>' +
+      '<div class="card"><h3 style="margin-bottom:6px">سجلاتي</h3><ul class="hist" id="hist"></ul></div></div></div>';
+    wireLogout();
+    $('bIn').addEventListener('click', function () { startCheckin('in'); });
+    $('bOut').addEventListener('click', function () { startCheckin('out'); });
+    unsubs.push(B.listenCompany(function (c) {
+      company = c;
+      $('coInfo').textContent = c && c.lat != null ? 'موقع العمل: ' + (c.name || 'الشركة') : 'المدير ما حدد موقع الشركة للحين';
+    }));
+    unsubs.push(B.listenCheckins({ uid: me.uid }, function (list) {
+      checkins = list;
+      var today = list.filter(function (c) { return dayKey(c.ts) === dayKey(Date.now()); })[0];
+      $('lastInfo').textContent = today ? 'آخر تسجيل اليوم: ' + (today.type === 'in' ? 'حضور' : 'انصراف') + ' الساعة ' + fmtTime(today.ts) : 'ما سجلت اليوم';
+      $('hist').innerHTML = list.length ? list.slice(0, 12).map(function (c) {
+        return '<li><span class="pill ' + (c.type === 'in' ? 'ok' : 'out') + '">' + (c.type === 'in' ? 'حضور' : 'انصراف') + '</span>' +
+          '<span class="grow">' + esc(fmtDay(c.ts)) + ' · ' + esc(fmtTime(c.ts)) + '</span>' + insidePill(c) + '</li>';
+      }).join('') : '<li class="muted">ماكو سجلات للحين</li>';
+    }));
+  }
+
+  function insidePill(c) {
+    if (c.inside === true) return '<span class="pill ok">داخل الشركة' + (c.dist != null ? ' · ' + esc(fmtDist(c.dist)) : '') + '</span>';
+    if (c.inside === false) return '<span class="pill bad">خارج الشركة' + (c.dist != null ? ' · ' + esc(fmtDist(c.dist)) : '') + '</span>';
+    return '<span class="pill plain">موقع الشركة غير محدد</span>';
+  }
+
+  /* ---------- نافذة التسجيل: GPS ثم الكاميرا ---------- */
+  var stream = null;
+  function openSheet(html) { $('sheetBody').innerHTML = html; $('sheet').hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeSheet() {
+    $('sheet').hidden = true; document.body.style.overflow = '';
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  }
+  function getPos() {
+    return new Promise(function (res, rej) {
+      if (!navigator.geolocation) { rej({ code: 0 }); return; }
+      navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+  }
+  function geoMsg(e) {
+    if (e && e.code === 1) return 'ما انسمح للموقع. افتح إعدادات المتصفح واسمح للموقع لهذا الموقع، وفعّل الـ GPS.';
+    if (e && e.code === 3) return 'تأخر تحديد موقعك. اطلع لمكان مفتوح وتأكد إن الـ GPS شغال.';
+    return 'ما قدرت أحدد موقعك. فعّل الـ GPS وجرب مرة ثانية.';
+  }
+  function downscale(src, w, h) {
+    var max = 360, k = Math.min(1, max / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.6);
+  }
+
+  function startCheckin(type) {
+    var label = type === 'in' ? 'تسجيل حضور' : 'تسجيل انصراف';
+    var head = '<div class="row"><h2 class="grow">' + label + '</h2><button class="btn" type="button" id="shClose">إلغاء</button></div>';
+    function wireClose() { $('shClose').addEventListener('click', closeSheet); }
+    openSheet(head + '<div class="status"><div class="spin"></div><div>جاري تحديد موقعك...</div></div>');
+    wireClose();
+
+    getPos().then(function (pos) {
+      var lat = pos.coords.latitude, lng = pos.coords.longitude, acc = pos.coords.accuracy;
+      var has = company && company.lat != null && company.lng != null;
+      var d = has ? haversine(lat, lng, company.lat, company.lng) : null;
+      var inside = has ? d <= (company.radius || 150) : null;
+      var cls = inside === true ? 'ok' : inside === false ? 'bad' : '';
+      var msg = inside === true ? 'انت داخل مكان الشركة (' + fmtDist(d) + ' من المركز)' :
+        inside === false ? 'انت خارج مكان الشركة (تبعد ' + fmtDist(d) + ')' : 'المدير ما حدد موقع الشركة، راح ينرسل موقعك بس';
+      var weak = acc > 100 ? '<p class="muted small" style="margin:0">دقة الـ GPS ضعيفة (±' + Math.round(acc) + ' م). جرب قرب شباك أو برا.</p>' : '';
+      var locHtml = '<div class="status ' + cls + '"><div class="dot"></div><div><b>' + esc(msg) + '</b>' + weak + '</div></div>';
+
+      if (inside === false && company.strict) {
+        openSheet(head + locHtml + '<div class="err">المدير ما يسمح بالتسجيل من برا الشركة. اقترب من مكان العمل وجرب مرة ثانية.</div>');
+        wireClose(); return;
+      }
+      openSheet(head + locHtml +
+        '<div class="cam" id="cam"><video id="vid" autoplay playsinline muted></video></div>' +
+        '<div class="stack" id="camBtns"><button class="btn primary block" type="button" id="snap">التقط صورة</button></div>' +
+        '<input type="file" accept="image/*" capture="user" id="fileIn" hidden>');
+      wireClose();
+
+      var photo = '';
+      function review() {
+        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+        $('cam').innerHTML = '<img alt="الصورة الملتقطة" src="' + photo + '">';
+        $('camBtns').innerHTML = '<button class="btn primary block" type="button" id="send">إرسال للمدير</button><button class="btn block" type="button" id="retake">إعادة الصورة</button><div class="err" id="serr" hidden></div>';
+        $('retake').addEventListener('click', function () { startCheckin(type); });
+        $('send').addEventListener('click', function () {
+          var b = $('send'); b.disabled = true; b.textContent = 'جاري الإرسال...';
+          B.addCheckin({ uid: me.uid, name: me.name, type: type, ts: Date.now(), lat: lat, lng: lng, acc: Math.round(acc), dist: d == null ? null : Math.round(d), inside: inside, photo: photo })
+            .then(function () { closeSheet(); toast('انرسل للمدير'); }, function (e) {
+              b.disabled = false; b.textContent = 'إرسال للمدير';
+              var s = $('serr'); s.textContent = friendly(e); s.hidden = false;
+            });
+        });
+      }
+      function fromFile() {
+        var f = $('fileIn');
+        f.onchange = function () {
+          if (!f.files[0]) return;
+          var img = new Image(), url = URL.createObjectURL(f.files[0]);
+          img.onload = function () { photo = downscale(img, img.width, img.height); URL.revokeObjectURL(url); review(); };
+          img.src = url;
+        };
+        f.click();
+      }
+      function camFail() {
+        $('cam').innerHTML = '<div class="empty" style="color:#fff">ما اشتغلت الكاميرا المباشرة</div>';
+        $('snap').textContent = 'افتح الكاميرا'; $('snap').onclick = fromFile;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+          stream = s; var v = $('vid'); if (!v) { s.getTracks().forEach(function (t) { t.stop(); }); stream = null; return; }
+          v.srcObject = s;
+          $('snap').onclick = function () {
+            if (!v.videoWidth) { toast('انتظر ثانية لين تشتغل الكاميرا'); return; }
+            photo = downscale(v, v.videoWidth, v.videoHeight); review();
+          };
+        }, camFail);
+      } else camFail();
+    }, function (e) {
+      openSheet(head + '<div class="err">' + esc(geoMsg(e)) + '</div><button class="btn primary block" type="button" id="again">جرب مرة ثانية</button>');
+      wireClose();
+      $('again').addEventListener('click', function () { startCheckin(type); });
+    });
+  }
+
+  /* ---------- المدير ---------- */
+  var mapObj = null, mapLayer = null;
+  function renderManager() {
+    mapObj = null; mapLayer = null;
+    app.innerHTML = '<div class="wrap wide">' + demoBanner() +
+      '<div class="top"><div class="grow"><div class="muted small">لوحة المدير</div><div class="who">' + esc(me.name) + '</div></div>' + logoutBtn() + '</div>' +
+      '<div class="tabsnav" id="tabsnav" role="group" aria-label="الأقسام">' +
+      [['feed', 'السجلات'], ['map', 'الخريطة'], ['staff', 'الموظفين'], ['settings', 'الشركة']].map(function (t) {
+        return '<button type="button" data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
+      }).join('') + '</div><div id="tabBody"></div></div>';
+    wireLogout();
+    Array.prototype.forEach.call(app.querySelectorAll('#tabsnav button'), function (b) {
+      b.addEventListener('click', function () {
+        tab = b.getAttribute('data-tab');
+        Array.prototype.forEach.call(app.querySelectorAll('#tabsnav button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        drawTab();
+      });
+    });
+    unsubs.push(B.listenUsers(function (l) { users = l; updateTab(); }));
+    unsubs.push(B.listenCompany(function (c) { company = c; updateTab(); }));
+    unsubs.push(B.listenCheckins({}, function (l) { checkins = l; updateTab(); }));
+    drawTab();
+  }
+
+  function employees() { return users.filter(function (u) { return u.role === 'employee'; }); }
+
+  function drawTab() {
+    mapObj = null; mapLayer = null;
+    var body = $('tabBody');
+    if (tab === 'feed') {
+      body.innerHTML = '<div class="stats" id="stats"></div>' +
+        '<div class="row wrapr" style="margin-bottom:12px"><label class="fld grow"><span>الموظف</span><select id="fUser"></select></label>' +
+        '<label class="fld grow"><span>الفترة</span><select id="fDay"><option value="today">اليوم</option><option value="all">كل السجلات</option></select></label></div>' +
+        '<div class="feed" id="feed"></div>';
+      $('fDay').value = feedDay;
+      $('fUser').addEventListener('change', function (e) { feedUser = e.target.value; updateTab(); });
+      $('fDay').addEventListener('change', function (e) { feedDay = e.target.value; updateTab(); });
+      $('feed').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-photo]'); if (!b) return;
+        var c = checkins.filter(function (x) { return String(x.id) === b.getAttribute('data-photo'); })[0];
+        if (!c) return;
+        $('lbImg').src = safePhoto(c.photo); $('lbCap').textContent = c.name + ' · ' + fmtDay(c.ts) + ' ' + fmtTime(c.ts);
+        $('lightbox').hidden = false;
+      });
+    } else if (tab === 'map') {
+      body.innerHTML = '<div class="map" id="map"></div><div class="ulist" id="lastList"></div>';
+      loadLeaflet().then(function () { if (tab === 'map') { initMap(); updateTab(); } }, function () {
+        var m = $('map'); if (m) m.innerHTML = '<div class="empty">ما اشتغلت الخريطة (تحتاج انترنت). شوف القائمة تحت.</div>';
+      });
+    } else if (tab === 'staff') {
+      body.innerHTML = '<form class="card stack" id="addEmp" autocomplete="off" style="margin-bottom:14px"><h3>إضافة موظف</h3>' +
+        '<label class="fld"><span>اسم الموظف</span><input id="eName" required maxlength="40"></label>' +
+        '<label class="fld"><span>اسم المستخدم (حروف إنجليزية وأرقام)</span><input id="eUser" dir="ltr" required maxlength="30" pattern="[A-Za-z0-9_.\\-]+" autocapitalize="none"></label>' +
+        '<label class="fld"><span>كلمة المرور (٦ أو أكثر)</span><input id="ePass" dir="ltr" required minlength="6"></label>' +
+        '<div class="err" id="eerr" hidden></div><button class="btn primary" type="submit">إنشاء الحساب</button>' +
+        '<p class="muted small" style="margin:0">أعطِ الموظف اسم المستخدم وكلمة المرور. ما تقدر تشوف كلمة المرور بعدين، وإذا نسيها أوقف حسابه وسوّ له حساب جديد.</p></form>' +
+        '<ul class="ulist" id="empList"></ul>';
+      $('addEmp').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var b = e.target.querySelector('button[type=submit]'), er = $('eerr'); er.hidden = true; b.disabled = true;
+        B.createEmployee($('eName').value.trim(), $('eUser').value.trim(), $('ePass').value).then(function () {
+          b.disabled = false; $('addEmp').reset(); toast('انضاف الموظف');
+        }, function (err) { b.disabled = false; er.textContent = friendly(err); er.hidden = false; });
+      });
+      $('empList').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-toggle]'); if (!b) return;
+        B.setActive(b.getAttribute('data-toggle'), b.getAttribute('data-to') === '1').catch(function (x) { toast(friendly(x)); });
+      });
+    } else {
+      var c = company || {};
+      body.innerHTML = '<form class="card stack" id="coForm" style="max-width:560px"><h3>موقع الشركة</h3>' +
+        '<p class="muted small" style="margin:0">قف بمكان الشركة واضغط «استخدم موقعي الحالي». الموظف يعتبر داخل الشركة إذا كان ضمن المسافة المحددة.</p>' +
+        '<label class="fld"><span>اسم المكان</span><input id="cName" maxlength="40" value="' + esc(c.name || '') + '"></label>' +
+        '<button class="btn" type="button" id="useMe">استخدم موقعي الحالي</button>' +
+        '<div class="row"><label class="fld grow"><span>خط العرض</span><input id="cLat" dir="ltr" type="number" step="any" value="' + esc(c.lat != null ? c.lat : '') + '"></label>' +
+        '<label class="fld grow"><span>خط الطول</span><input id="cLng" dir="ltr" type="number" step="any" value="' + esc(c.lng != null ? c.lng : '') + '"></label></div>' +
+        '<label class="fld"><span>المسافة المسموحة بالمتر</span><input id="cRad" dir="ltr" type="number" min="20" max="5000" value="' + esc(c.radius || 150) + '"></label>' +
+        '<label class="chk"><input type="checkbox" id="cStrict"' + (c.strict ? ' checked' : '') + '><span>امنع التسجيل من برا الشركة</span></label>' +
+        '<div class="err" id="cerr" hidden></div><button class="btn primary" type="submit">حفظ</button></form>';
+      $('useMe').addEventListener('click', function () {
+        var b = $('useMe'); b.disabled = true; b.textContent = 'جاري تحديد موقعك...';
+        getPos().then(function (p) {
+          $('cLat').value = p.coords.latitude.toFixed(6); $('cLng').value = p.coords.longitude.toFixed(6);
+          b.disabled = false; b.textContent = 'استخدم موقعي الحالي'; toast('انحدد موقعك (±' + Math.round(p.coords.accuracy) + ' م)');
+        }, function (e) { b.disabled = false; b.textContent = 'استخدم موقعي الحالي'; toast(geoMsg(e)); });
+      });
+      $('coForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var lat = parseFloat($('cLat').value), lng = parseFloat($('cLng').value), er = $('cerr');
+        if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { er.textContent = 'حدد موقع الشركة أول'; er.hidden = false; return; }
+        er.hidden = true;
+        B.saveCompany({ name: $('cName').value.trim() || 'الشركة', lat: lat, lng: lng, radius: Math.max(20, parseInt($('cRad').value, 10) || 150), strict: $('cStrict').checked })
+          .then(function () { toast('انحفظ موقع الشركة'); }, function (x) { er.textContent = friendly(x); er.hidden = false; });
+      });
+    }
+    updateTab();
+  }
+
+  function lastPerEmployee() {
+    var seen = {}, out = [];
+    checkins.forEach(function (c) { if (!seen[c.uid]) { seen[c.uid] = 1; out.push(c); } });
+    return out;
+  }
+
+  function updateTab() {
+    if (!me || me.role !== 'manager') return;
+    if (tab === 'feed' && $('feed')) {
+      var sel = $('fUser'), cur = feedUser;
+      sel.innerHTML = '<option value="all">كل الموظفين</option>' + employees().map(function (u) { return '<option value="' + esc(u.uid) + '">' + esc(u.name) + '</option>'; }).join('');
+      sel.value = cur; if (sel.value !== cur) { feedUser = 'all'; sel.value = 'all'; }
+      var today = dayKey(Date.now());
+      var todayList = checkins.filter(function (c) { return dayKey(c.ts) === today; });
+      var present = {}; todayList.forEach(function (c) { if (c.type === 'in') present[c.uid] = 1; });
+      var outside = todayList.filter(function (c) { return c.inside === false; }).length;
+      $('stats').innerHTML = '<div class="stat"><b>' + Object.keys(present).length + '</b><span>سجلوا حضور اليوم</span></div>' +
+        '<div class="stat"><b>' + employees().filter(function (u) { return u.active !== false; }).length + '</b><span>موظفين فعالين</span></div>' +
+        '<div class="stat bad"><b>' + outside + '</b><span>تسجيلات من برا الشركة</span></div>';
+      var list = checkins.filter(function (c) {
+        return (feedUser === 'all' || c.uid === feedUser) && (feedDay === 'all' || dayKey(c.ts) === today);
+      });
+      $('feed').innerHTML = list.length ? list.map(function (c) {
+        var ph = safePhoto(c.photo);
+        return '<article class="rec"><button class="ph" type="button" data-photo="' + esc(c.id) + '" aria-label="كبّر الصورة">' +
+          (ph ? '<img src="' + ph + '" alt="صورة ' + esc(c.name) + '">' : '') + '</button>' +
+          '<div class="info"><div class="nm"><b>' + esc(c.name) + '</b><span class="pill ' + (c.type === 'in' ? 'ok' : 'out') + '">' + (c.type === 'in' ? 'حضور' : 'انصراف') + '</span></div>' +
+          '<div class="muted small">' + esc(fmtDay(c.ts)) + ' · ' + esc(fmtTime(c.ts)) + '</div>' +
+          '<div class="tags">' + insidePill(c) + (c.acc != null ? '<span class="pill plain">دقة ±' + esc(c.acc) + ' م</span>' : '') + '</div>' +
+          '<a href="' + esc(mapsUrl(Number(c.lat), Number(c.lng))) + '" target="_blank" rel="noopener">افتح الموقع بالخريطة</a></div></article>';
+      }).join('') : '<div class="empty" style="grid-column:1/-1">ماكو سجلات ' + (feedDay === 'today' ? 'اليوم' : '') + '</div>';
+    } else if (tab === 'map' && $('lastList')) {
+      var latest = lastPerEmployee();
+      $('lastList').innerHTML = latest.length ? latest.map(function (c) {
+        return '<li><div class="info"><b>' + esc(c.name) + '</b><div class="muted small">آخر تسجيل: ' + esc(c.type === 'in' ? 'حضور' : 'انصراف') + ' · ' + esc(fmtDay(c.ts)) + ' ' + esc(fmtTime(c.ts)) + '</div></div>' +
+          insidePill(c) + '<a href="' + esc(mapsUrl(Number(c.lat), Number(c.lng))) + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">الموقع</a></li>';
+      }).join('') : '<li class="muted">ماكو مواقع للحين</li>';
+      updateMap(latest);
+    } else if (tab === 'staff' && $('empList')) {
+      var emps = employees();
+      $('empList').innerHTML = emps.length ? emps.map(function (u) {
+        var last = checkins.filter(function (c) { return c.uid === u.uid; })[0];
+        var active = u.active !== false;
+        return '<li><div class="info"><b>' + esc(u.name) + '</b><div class="muted small" dir="ltr" style="text-align:right">' + esc(u.username) + '</div>' +
+          '<div class="muted small">' + (last ? 'آخر تسجيل: ' + esc(fmtDay(last.ts)) + ' ' + esc(fmtTime(last.ts)) : 'ما سجل للحين') + '</div></div>' +
+          '<span class="pill ' + (active ? 'ok' : 'bad') + '">' + (active ? 'فعّال' : 'موقوف') + '</span>' +
+          '<button class="btn ' + (active ? 'danger' : '') + '" type="button" data-toggle="' + esc(u.uid) + '" data-to="' + (active ? '0' : '1') + '">' + (active ? 'إيقاف' : 'تفعيل') + '</button></li>';
+      }).join('') : '<li class="muted">ما ضفت موظفين للحين</li>';
+    }
+  }
+
+  /* ---------- الخريطة ---------- */
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(l);
+    return loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');
+  }
+  function initMap() {
+    if (mapObj || !$('map') || !window.L) return;
+    mapObj = L.map('map', { zoomControl: true }).setView([33.3152, 44.3661], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj);
+    mapLayer = L.layerGroup().addTo(mapObj);
+  }
+  function updateMap(latest) {
+    if (!mapObj || !mapLayer) return;
+    mapLayer.clearLayers();
+    var pts = [];
+    if (company && company.lat != null) {
+      L.circle([company.lat, company.lng], { radius: company.radius || 150, color: '#2457d6', weight: 2, fillOpacity: 0.12 }).addTo(mapLayer).bindPopup(esc(company.name || 'الشركة'));
+      pts.push([company.lat, company.lng]);
+    }
+    latest.forEach(function (c) {
+      var color = c.inside === false ? '#c0392b' : c.inside === true ? '#15803d' : '#5b6780';
+      L.circleMarker([c.lat, c.lng], { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).addTo(mapLayer)
+        .bindPopup('<b>' + esc(c.name) + '</b><br>' + esc(fmtTime(c.ts)) + ' · ' + esc(c.type === 'in' ? 'حضور' : 'انصراف'));
+      pts.push([c.lat, c.lng]);
+    });
+    if (pts.length) mapObj.fitBounds(pts, { padding: [30, 30], maxZoom: 17 });
+    setTimeout(function () { if (mapObj) mapObj.invalidateSize(); }, 50);
+  }
+
+  $('lbClose').addEventListener('click', function () { $('lightbox').hidden = true; });
+  $('lightbox').addEventListener('click', function (e) { if (e.target === $('lightbox')) $('lightbox').hidden = true; });
+
+  /* ---------- تشغيل ---------- */
+  B.init().then(function () {
+    B.onAuth(function (u) {
+      if (loggingIn) return;
+      if (u && me && u.uid === me.uid && u.role === me.role) return;
+      if (!u && !me) { if (!app.innerHTML) route(); return; }
+      me = u; route();
+    });
+    if (!app.innerHTML) route();
+  }, function (e) {
+    app.innerHTML = '<div class="wrap"><div class="err">ما قدرت أتصل بـ Firebase. تأكد من الانترنت ومن إعدادات config.js.<br><small>' + esc(e && e.message) + '</small></div></div>';
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
